@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Prospection Conciergerie Immobilière</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 20px;
+        background-color: #f5f5f5;
+      }
+
+      .header {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px 10px 0 0;
+        margin-bottom: 0;
+      }
+
+      .container {
+        background: white;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .controls {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+      }
+
+      .btn {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 10px;
+        font-size: 14px;
+      }
+
+      .btn:hover {
+        background-color: #0056b3;
+      }
+
+      .btn-success {
+        background-color: #28a745;
+      }
+
+      .btn-success:hover {
+        background-color: #1e7e34;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 8px;
+        text-align: left;
+        font-weight: 600;
+        border: 1px solid #ddd;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      td {
+        padding: 8px;
+        border: 1px solid #ddd;
+        vertical-align: top;
+      }
+
+      tr:nth-child(even) {
+        background-color: #f8f9fa;
+      }
+
+      tr:hover {
+        background-color: #e3f2fd;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 4px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-size: 12px;
+        box-sizing: border-box;
+      }
+
+      textarea {
+        resize: vertical;
+        height: 60px;
+      }
+
+      .col-nom,
+      .col-prenom {
+        width: 120px;
+      }
+      .col-email {
+        width: 200px;
+      }
+      .col-telephone {
+        width: 120px;
+      }
+      .col-adresse {
+        width: 250px;
+      }
+      .col-chambres {
+        width: 80px;
+      }
+      .col-superficie {
+        width: 80px;
+      }
+      .col-capacite {
+        width: 80px;
+      }
+      .col-statut {
+        width: 140px;
+      }
+      .col-commentaires {
+        width: 200px;
+      }
+      .col-second-contact {
+        width: 100px;
+      }
+      .col-decision {
+        width: 120px;
+      }
+      .col-actions {
+        width: 60px;
+      }
+
+      /* Mise en forme conditionnelle pour Statut du contact */
+      .statut-non-contacte {
+        background-color: #6c757d !important;
+        color: white;
+      }
+      .statut-mail-envoye {
+        background-color: #28a745 !important;
+        color: white;
+      }
+      .statut-appel-passe {
+        background-color: #fd7e14 !important;
+        color: white;
+      }
+      .statut-attente-reponse {
+        background-color: #ffc107 !important;
+        color: #212529;
+      }
+      .statut-refuse {
+        background-color: #dc3545 !important;
+        color: white;
+      }
+
+      /* Mise en forme conditionnelle pour Décision finale */
+      .decision-valide {
+        background-color: #28a745 !important;
+        color: white;
+      }
+      .decision-refuse {
+        background-color: #dc3545 !important;
+        color: white;
+      }
+      .decision-reflexion {
+        background-color: #007bff !important;
+        color: white;
+      }
+
+      .delete-btn {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 10px;
+      }
+
+      .delete-btn:hover {
+        background-color: #c82333;
+      }
+
+      .stats {
+        padding: 20px;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin: 5px;
+        min-width: 120px;
+      }
+
+      .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #667eea;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🏠 CRM Prospection Conciergerie Immobilière</h1>
+      <p>Gestion et suivi des prospects propriétaires</p>
+    </div>
+
+    <div class="container">
+      <div class="controls">
+        <button class="btn" onclick="ajouterLigne()">
+          ➕ Ajouter un prospect
+        </button>
+        <button class="btn btn-success" onclick="exporterCSV()">
+          📊 Exporter CSV
+        </button>
+        <button class="btn" onclick="sauvegarder()">💾 Sauvegarder</button>
+        <button class="btn" onclick="charger()">📁 Charger</button>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat-card">
+          <div class="stat-number" id="total-prospects">5</div>
+          <div class="stat-label">Total prospects</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="non-contactes">2</div>
+          <div class="stat-label">Non contactés</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="en-cours">2</div>
+          <div class="stat-label">En cours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="valides">1</div>
+          <div class="stat-label">Validés</div>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto; max-height: 600px">
+        <table id="tableau-prospects">
+          <thead>
+            <tr>
+              <th class="col-nom">Nom</th>
+              <th class="col-prenom">Prénom</th>
+              <th class="col-email">Email</th>
+              <th class="col-telephone">Téléphone</th>
+              <th class="col-adresse">Adresse du bien</th>
+              <th class="col-chambres">Chambres</th>
+              <th class="col-superficie">Surface (m²)</th>
+              <th class="col-capacite">Capacité</th>
+              <th class="col-statut">Statut contact</th>
+              <th class="col-commentaires">Commentaires</th>
+              <th class="col-second-contact">Second contact</th>
+              <th class="col-decision">Décision finale</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Ligne exemple 1 -->
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value="Martin"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="Pierre"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="email"
+                  value="p.martin@email.fr"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="tel"
+                  value="06 12 34 56 78"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="15 rue de la Paix, 75001 Paris"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="3"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="85"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="6"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <select onchange="changerStatut(this); mettreAJourStats()">
+                  <option value="Non contacté">Non contacté</option>
+                  <option value="Mail envoyé" selected>Mail envoyé</option>
+                  <option value="Appel passé">Appel passé</option>
+                  <option value="En attente de réponse">
+                    En attente de réponse
+                  </option>
+                  <option value="Refusé">Refusé</option>
+                </select>
+              </td>
+              <td>
+                <textarea
+                  placeholder="Notes sur le contact..."
+                  onchange="mettreAJourStats()"
+                >
+Mail envoyé le 25/08, proposition de services détaillée</textarea
+                >
+              </td>
+              <td>
+                <select onchange="mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Téléphone" selected>Téléphone</option>
+                  <option value="Mail">Mail</option>
+                  <option value="Physique">Physique</option>
+                </select>
+              </td>
+              <td>
+                <select onchange="changerDecision(this); mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Prospect validé">Prospect validé</option>
+                  <option value="Prospect refusé">Prospect refusé</option>
+                  <option value="En réflexion" selected>En réflexion</option>
+                </select>
+              </td>
+              <td>
+                <button class="delete-btn" onclick="supprimerLigne(this)">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+
+            <!-- Ligne exemple 2 -->
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value="Dubois"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="Marie"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="email"
+                  value="marie.dubois@gmail.com"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="tel"
+                  value="07 98 76 54 32"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="8 avenue Victor Hugo, 06000 Nice"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="2"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="65"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="4"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <select onchange="changerStatut(this); mettreAJourStats()">
+                  <option value="Non contacté" selected>Non contacté</option>
+                  <option value="Mail envoyé">Mail envoyé</option>
+                  <option value="Appel passé">Appel passé</option>
+                  <option value="En attente de réponse">
+                    En attente de réponse
+                  </option>
+                  <option value="Refusé">Refusé</option>
+                </select>
+              </td>
+              <td>
+                <textarea
+                  placeholder="Notes sur le contact..."
+                  onchange="mettreAJourStats()"
+                ></textarea>
+              </td>
+              <td>
+                <select onchange="mettreAJourStats()">
+                  <option value="" selected>-</option>
+                  <option value="Téléphone">Téléphone</option>
+                  <option value="Mail">Mail</option>
+                  <option value="Physique">Physique</option>
+                </select>
+              </td>
+              <td>
+                <select onchange="changerDecision(this); mettreAJourStats()">
+                  <option value="" selected>-</option>
+                  <option value="Prospect validé">Prospect validé</option>
+                  <option value="Prospect refusé">Prospect refusé</option>
+                  <option value="En réflexion">En réflexion</option>
+                </select>
+              </td>
+              <td>
+                <button class="delete-btn" onclick="supprimerLigne(this)">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+
+            <!-- Ligne exemple 3 -->
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value="Leroy"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input type="text" value="Jean" onchange="mettreAJourStats()" />
+              </td>
+              <td>
+                <input
+                  type="email"
+                  value="j.leroy@hotmail.fr"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="tel"
+                  value="06 11 22 33 44"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="22 bd des Capucines, 75009 Paris"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="4"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="120"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="8"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <select onchange="changerStatut(this); mettreAJourStats()">
+                  <option value="Non contacté">Non contacté</option>
+                  <option value="Mail envoyé">Mail envoyé</option>
+                  <option value="Appel passé" selected>Appel passé</option>
+                  <option value="En attente de réponse">
+                    En attente de réponse
+                  </option>
+                  <option value="Refusé">Refusé</option>
+                </select>
+              </td>
+              <td>
+                <textarea
+                  placeholder="Notes sur le contact..."
+                  onchange="mettreAJourStats()"
+                >
+Appel du 24/08 - Intéressé par nos services, demande un devis détaillé</textarea
+                >
+              </td>
+              <td>
+                <select onchange="mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Téléphone">Téléphone</option>
+                  <option value="Mail" selected>Mail</option>
+                  <option value="Physique">Physique</option>
+                </select>
+              </td>
+              <td>
+                <select onchange="changerDecision(this); mettreAJourStats()">
+                  <option value="" selected>-</option>
+                  <option value="Prospect validé">Prospect validé</option>
+                  <option value="Prospect refusé">Prospect refusé</option>
+                  <option value="En réflexion">En réflexion</option>
+                </select>
+              </td>
+              <td>
+                <button class="delete-btn" onclick="supprimerLigne(this)">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+
+            <!-- Ligne exemple 4 -->
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value="Moreau"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="Sophie"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="email"
+                  value="s.moreau@yahoo.fr"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="tel"
+                  value="06 55 66 77 88"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="5 place Bellecour, 69002 Lyon"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="1"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="45"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="2"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <select onchange="changerStatut(this); mettreAJourStats()">
+                  <option value="Non contacté">Non contacté</option>
+                  <option value="Mail envoyé">Mail envoyé</option>
+                  <option value="Appel passé">Appel passé</option>
+                  <option value="En attente de réponse" selected>
+                    En attente de réponse
+                  </option>
+                  <option value="Refusé">Refusé</option>
+                </select>
+              </td>
+              <td>
+                <textarea
+                  placeholder="Notes sur le contact..."
+                  onchange="mettreAJourStats()"
+                >
+Mail + appel effectués, en attente de sa décision d'ici fin de semaine</textarea
+                >
+              </td>
+              <td>
+                <select onchange="mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Téléphone" selected>Téléphone</option>
+                  <option value="Mail">Mail</option>
+                  <option value="Physique">Physique</option>
+                </select>
+              </td>
+              <td>
+                <select onchange="changerDecision(this); mettreAJourStats()">
+                  <option value="" selected>-</option>
+                  <option value="Prospect validé">Prospect validé</option>
+                  <option value="Prospect refusé">Prospect refusé</option>
+                  <option value="En réflexion">En réflexion</option>
+                </select>
+              </td>
+              <td>
+                <button class="delete-btn" onclick="supprimerLigne(this)">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+
+            <!-- Ligne exemple 5 -->
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value="Garcia"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="Carlos"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="email"
+                  value="carlos.garcia@gmail.com"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="tel"
+                  value="07 44 55 66 77"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value="12 rue du Faubourg, 13001 Marseille"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="3"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="95"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value="6"
+                  min="1"
+                  onchange="mettreAJourStats()"
+                />
+              </td>
+              <td>
+                <select onchange="changerStatut(this); mettreAJourStats()">
+                  <option value="Non contacté">Non contacté</option>
+                  <option value="Mail envoyé" selected>Mail envoyé</option>
+                  <option value="Appel passé">Appel passé</option>
+                  <option value="En attente de réponse">
+                    En attente de réponse
+                  </option>
+                  <option value="Refusé">Refusé</option>
+                </select>
+              </td>
+              <td>
+                <textarea
+                  placeholder="Notes sur le contact..."
+                  onchange="mettreAJourStats()"
+                >
+Très intéressé ! RDV programmé pour signature contrat</textarea
+                >
+              </td>
+              <td>
+                <select onchange="mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Téléphone">Téléphone</option>
+                  <option value="Mail">Mail</option>
+                  <option value="Physique" selected>Physique</option>
+                </select>
+              </td>
+              <td>
+                <select onchange="changerDecision(this); mettreAJourStats()">
+                  <option value="">-</option>
+                  <option value="Prospect validé" selected>
+                    Prospect validé
+                  </option>
+                  <option value="Prospect refusé">Prospect refusé</option>
+                  <option value="En réflexion">En réflexion</option>
+                </select>
+              </td>
+              <td>
+                <button class="delete-btn" onclick="supprimerLigne(this)">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // Applique la mise en forme conditionnelle au chargement
+      document.addEventListener("DOMContentLoaded", function () {
+        const selects = document.querySelectorAll("select");
+        selects.forEach((select) => {
+          if (select.closest("td").cellIndex === 8) {
+            // Colonne Statut
+            changerStatut(select);
+          } else if (select.closest("td").cellIndex === 11) {
+            // Colonne Décision
+            changerDecision(select);
+          }
+        });
+        mettreAJourStats();
+      });
+
+      function changerStatut(select) {
+        const td = select.closest("td");
+        // Supprime toutes les classes de statut
+        td.className = td.className.replace(/statut-\w+(-\w+)*\s*/g, "");
+
+        switch (select.value) {
+          case "Non contacté":
+            td.classList.add("statut-non-contacte");
+            break;
+          case "Mail envoyé":
+            td.classList.add("statut-mail-envoye");
+            break;
+          case "Appel passé":
+            td.classList.add("statut-appel-passe");
+            break;
+          case "En attente de réponse":
+            td.classList.add("statut-attente-reponse");
+            break;
+          case "Refusé":
+            td.classList.add("statut-refuse");
+            break;
+        }
+      }
+
+      function changerDecision(select) {
+        const td = select.closest("td");
+        // Supprime toutes les classes de décision
+        td.className = td.className.replace(/decision-\w+\s*/g, "");
+
+        switch (select.value) {
+          case "Prospect validé":
+            td.classList.add("decision-valide");
+            break;
+          case "Prospect refusé":
+            td.classList.add("decision-refuse");
+            break;
+          case "En réflexion":
+            td.classList.add("decision-reflexion");
+            break;
+        }
+      }
+
+      function ajouterLigne() {
+        const tbody = document.querySelector("#tableau-prospects tbody");
+        const newRow = document.createElement("tr");
+        newRow.innerHTML = `
+                <td><input type="text" placeholder="Nom" onchange="mettreAJourStats()"></td>
+                <td><input type="text" placeholder="Prénom" onchange="mettreAJourStats()"></td>
+                <td><input type="email" placeholder="Email" onchange="mettreAJourStats()"></td>
+                <td><input type="tel" placeholder="Téléphone" onchange="mettreAJourStats()"></td>
+                <td><input type="text" placeholder="Adresse du bien" onchange="mettreAJourStats()"></td>
+                <td><input type="number" min="1" placeholder="Nb" onchange="mettreAJourStats()"></td>
+                <td><input type="number" min="1" placeholder="m²" onchange="mettreAJourStats()"></td>
+                <td><input type="number" min="1" placeholder="Pers." onchange="mettreAJourStats()"></td>
+                <td>
+                    <select onchange="changerStatut(this); mettreAJourStats()">
+                        <option value="Non contacté" selected>Non contacté</option>
+                        <option value="Mail envoyé">Mail envoyé</option>
+                        <option value="Appel passé">Appel passé</option>
+                        <option value="En attente de réponse">En attente de réponse</option>
+                        <option value="Refusé">Refusé</option>
+                    </select>
+                </td>
+                <td><textarea placeholder="Notes sur le contact..." onchange="mettreAJourStats()"></textarea></td>
+                <td>
+                    <select onchange="mettreAJourStats()">
+                        <option value="" selected>-</option>
+                        <option value="Téléphone">Téléphone</option>
+                        <option value="Mail">Mail</option>
+                        <option value="Physique">Physique</option>
+                    </select>
+                </td>
+                <td>
+                    <select onchange="changerDecision(this); mettreAJourStats()">
+                        <option value="" selected>-</option>
+                        <option value="Prospect validé">Prospect validé</option>
+                        <option value="Prospect refusé">Prospect refusé</option>
+                        <option value="En réflexion">En réflexion</option>
+                    </select>
+                </td>
+                <td><button class="delete-btn" onclick="supprimerLigne(this)">🗑️</button></td>
+            `;
+        tbody.appendChild(newRow);
+
+        // Applique le style par défaut
+        const statutSelect = newRow.querySelector("select");
+        changerStatut(statutSelect);
+        mettreAJourStats();
+      }
+
+      function supprimerLigne(btn) {
+        if (confirm("Êtes-vous sûr de vouloir supprimer cette ligne ?")) {
+          btn.closest("tr").remove();
+          mettreAJourStats();
+        }
+      }
+
+      function mettreAJourStats() {
+        const rows = document.querySelectorAll("#tableau-prospects tbody tr");
+        let stats = {
+          total: rows.length,
+          nonContactes: 0,
+          enCours: 0,
+          valides: 0,
+        };
+
+        rows.forEach((row) => {
+          const statutSelect = row.cells[8].querySelector("select");
+          const decisionSelect = row.cells[11].querySelector("select");
+
+          // Compter les statuts
+          if (statutSelect.value === "Non contacté") {
+            stats.nonContactes++;
+          } else if (
+            ["Mail envoyé", "Appel passé", "En attente de réponse"].includes(
+              statutSelect.value
+            )
+          ) {
+            stats.enCours++;
+          }
+
+          // Compter les validés
+          if (decisionSelect.value === "Prospect validé") {
+            stats.valides++;
+          }
+        });
+
+        document.getElementById("total-prospects").textContent = stats.total;
+        document.getElementById("non-contactes").textContent =
+          stats.nonContactes;
+        document.getElementById("en-cours").textContent = stats.enCours;
+        document.getElementById("valides").textContent = stats.valides;
+      }
+
+      function exporterCSV() {
+        const table = document.getElementById("tableau-prospects");
+        const rows = Array.from(table.querySelectorAll("tr"));
+
+        let csvContent =
+          "Nom,Prénom,Email,Téléphone,Adresse du bien,Chambres,Surface (m²),Capacité,Statut contact,Commentaires,Second contact,Décision finale\n";
+
+        // Skip header row (index 0)
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          const cells = Array.from(row.cells);
+          const rowData = [];
+
+          cells.forEach((cell, index) => {
+            if (index < 12) {
+              // Ignore actions column
+              let value = "";
+              const input = cell.querySelector("input, select, textarea");
+              if (input) {
+                value = input.value;
+              }
+              // Escape commas and quotes in CSV
+              value = '"' + value.replace(/"/g, '""') + '"';
+              rowData.push(value);
+            }
+          });
+
+          csvContent += rowData.join(",") + "\n";
+        }
+
+        // Download CSV
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+        const link = document.createElement("a");
+        if (link.download !== undefined) {
+          const url = URL.createObjectURL(blob);
+          link.setAttribute("href", url);
+          link.setAttribute(
+            "download",
+            "prospects_conciergerie_" +
+              new Date().toISOString().split("T")[0] +
+              ".csv"
+          );
+          link.style.visibility = "hidden";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+      }
+
+      function sauvegarder() {
+        const table = document.getElementById("tableau-prospects");
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+        const data = rows.map((row) => {
+          const cells = Array.from(row.cells);
+          return cells.slice(0, 12).map((cell) => {
+            const input = cell.querySelector("input, select, textarea");
+            return input ? input.value : "";
+          });
+        });
+
+        const jsonData = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonData], { type: "application/json" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute(
+          "download",
+          "prospects_conciergerie_backup_" +
+            new Date().toISOString().split("T")[0] +
+            ".json"
+        );
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function charger() {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".json";
+        input.onchange = function (event) {
+          const file = event.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              try {
+                const data = JSON.parse(e.target.result);
+                const tbody = document.querySelector(
+                  "#tableau-prospects tbody"
+                );
+                tbody.innerHTML = "";
+
+                data.forEach((rowData) => {
+                  const newRow = document.createElement("tr");
+                  newRow.innerHTML = `
+                                    <td><input type="text" value="${
+                                      rowData[0] || ""
+                                    }" onchange="mettreAJourStats()"></td>
+                                    <td><input type="text" value="${
+                                      rowData[1] || ""
+                                    }" onchange="mettreAJourStats()"></td>
+                                    <td><input type="email" value="${
+                                      rowData[2] || ""
+                                    }" onchange="mettreAJourStats()"></td>
+                                    <td><input type="tel" value="${
+                                      rowData[3] || ""
+                                    }" onchange="mettreAJourStats()"></td>
+                                    <td><input type="text" value="${
+                                      rowData[4] || ""
+                                    }" onchange="mettreAJourStats()"></td>
+                                    <td><input type="number" value="${
+                                      rowData[5] || ""
+                                    }" min="1" onchange="mettreAJourStats()"></td>
+                                    <td><input type="number" value="${
+                                      rowData[6] || ""
+                                    }" min="1" onchange="mettreAJourStats()"></td>
+                                    <td><input type="number" value="${
+                                      rowData[7] || ""
+                                    }" min="1" onchange="mettreAJourStats()"></td>
+                                    <td>
+                                        <select onchange="changerStatut(this); mettreAJourStats()">
+                                            <option value="Non contacté" ${
+                                              rowData[8] === "Non contacté"
+                                                ? "selected"
+                                                : ""
+                                            }>Non contacté</option>
+                                            <option value="Mail envoyé" ${
+                                              rowData[8] === "Mail envoyé"
+                                                ? "selected"
+                                                : ""
+                                            }>Mail envoyé</option>
+                                            <option value="Appel passé" ${
+                                              rowData[8] === "Appel passé"
+                                                ? "selected"
+                                                : ""
+                                            }>Appel passé</option>
+                                            <option value="En attente de réponse" ${
+                                              rowData[8] ===
+                                              "En attente de réponse"
+                                                ? "selected"
+                                                : ""
+                                            }>En attente de réponse</option>
+                                            <option value="Refusé" ${
+                                              rowData[8] === "Refusé"
+                                                ? "selected"
+                                                : ""
+                                            }>Refusé</option>
+                                        </select>
+                                    </td>
+                                    <td><textarea placeholder="Notes sur le contact..." onchange="mettreAJourStats()">${
+                                      rowData[9] || ""
+                                    }</textarea></td>
+                                    <td>
+                                        <select onchange="mettreAJourStats()">
+                                            <option value="" ${
+                                              !rowData[10] ? "selected" : ""
+                                            }>-</option>
+                                            <option value="Téléphone" ${
+                                              rowData[10] === "Téléphone"
+                                                ? "selected"
+                                                : ""
+                                            }>Téléphone</option>
+                                            <option value="Mail" ${
+                                              rowData[10] === "Mail"
+                                                ? "selected"
+                                                : ""
+                                            }>Mail</option>
+                                            <option value="Physique" ${
+                                              rowData[10] === "Physique"
+                                                ? "selected"
+                                                : ""
+                                            }>Physique</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select onchange="changerDecision(this); mettreAJourStats()">
+                                            <option value="" ${
+                                              !rowData[11] ? "selected" : ""
+                                            }>-</option>
+                                            <option value="Prospect validé" ${
+                                              rowData[11] === "Prospect validé"
+                                                ? "selected"
+                                                : ""
+                                            }>Prospect validé</option>
+                                            <option value="Prospect refusé" ${
+                                              rowData[11] === "Prospect refusé"
+                                                ? "selected"
+                                                : ""
+                                            }>Prospect refusé</option>
+                                            <option value="En réflexion" ${
+                                              rowData[11] === "En réflexion"
+                                                ? "selected"
+                                                : ""
+                                            }>En réflexion</option>
+                                        </select>
+                                    </td>
+                                    <td><button class="delete-btn" onclick="supprimerLigne(this)">🗑️</button></td>
+                                `;
+                  tbody.appendChild(newRow);
+
+                  // Applique les styles conditionnels
+                  const statutSelect = newRow.cells[8].querySelector("select");
+                  const decisionSelect =
+                    newRow.cells[11].querySelector("select");
+                  changerStatut(statutSelect);
+                  changerDecision(decisionSelect);
+                });
+
+                mettreAJourStats();
+                alert("Données chargées avec succès !");
+              } catch (error) {
+                alert(
+                  "Erreur lors du chargement du fichier : " + error.message
+                );
+              }
+            };
+            reader.readAsText(file);
+          }
+        };
+        input.click();
+      }
+    </script>
+  </body>
+</html>
